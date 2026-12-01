@@ -1,162 +1,119 @@
 "use client";
 
 import { useState } from "react";
-import {
-  setujuiPeminjaman,
-  tandaiDipinjam,
-  tolakPeminjaman,
-  kembalikanAlat,
-} from "@/app/admin/actions";
-import type { PeminjamanAlat } from "@/lib/types";
+import { tolakPeminjaman, kembalikanAlat } from "@/app/admin/actions";
 
-export default function ModalAksiAdmin({ pinjam }: { pinjam: PeminjamanAlat }) {
-  const [bukaTolak, setBukaTolak] = useState(false);
-  const [bukaKembali, setBukaKembali] = useState(false);
-  const [alasan, setAlasan] = useState("");
-  const [kondisi, setKondisi] = useState("Baik, lengkap seperti semula");
+export function TombolTolakModal({ id, kode }: { id: number; kode: string }) {
+  const [buka, setBuka] = useState(false);
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      {/* 1. Status MENUNGGU: Pilihan Setujui atau Tolak */}
-      {pinjam.status === "MENUNGGU" && (
-        <>
-          <form action={setujuiPeminjaman}>
-            <input type="hidden" name="id" value={pinjam.id} />
-            <button
-              type="submit"
-              className="rounded bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700"
-            >
-              Setujui
-            </button>
-          </form>
+    <>
+      <button
+        type="button"
+        onClick={() => setBuka(true)}
+        className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+      >
+        Tolak
+      </button>
 
-          <button
-            type="button"
-            onClick={() => setBukaTolak(true)}
-            className="rounded border border-rose-300 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50"
-          >
-            Tolak
-          </button>
-        </>
-      )}
-
-      {/* 2. Status DISETUJUI: Tandai Diambil Siswa (DIPINJAM) */}
-      {pinjam.status === "DISETUJUI" && (
-        <form action={tandaiDipinjam}>
-          <input type="hidden" name="id" value={pinjam.id} />
-          <button
-            type="submit"
-            className="rounded bg-purple-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-purple-700"
-          >
-            Serahkan Alat
-          </button>
-        </form>
-      )}
-
-      {/* 3. Status DIPINJAM: Catat Pengembalian Alat */}
-      {pinjam.status === "DIPINJAM" && (
-        <button
-          type="button"
-          onClick={() => setBukaKembali(true)}
-          className="rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
-        >
-          Kembalikan
-        </button>
-      )}
-
-      {/* Selesai / Ditutup */}
-      {(pinjam.status === "KEMBALI" || pinjam.status === "DITOLAK") && (
-        <span className="text-xs text-slate-400">Selesai</span>
-      )}
-
-      {/* MODAL 1: Dialog Penolakan (Wajib alasan min 5 karakter) */}
-      {bukaTolak && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
-            <h3 className="text-sm font-bold text-slate-900">
-              Tolak Peminjaman: {pinjam.kode_pinjam}
+      {buka && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <h3 className="text-base font-bold text-slate-900">
+              Tolak Pengajuan {kode}
             </h3>
             <p className="mt-1 text-xs text-slate-500">
-              Alasan penolakan wajib diisi minimal 5 huruf (kriteria penilaian).
+              Sesuai aturan laboratorium, penolakan wajib menyertakan alasan minimal 5 huruf.
             </p>
-
-            <form action={tolakPeminjaman} className="mt-4">
-              <input type="hidden" name="id" value={pinjam.id} />
-              <textarea
-                name="alasan"
-                rows={3}
-                required
-                value={alasan}
-                onChange={(e) => setAlasan(e.target.value)}
-                placeholder="Tuliskan alasan penolakan, misalnya: Alat sedang dalam jadwal perawatan lab."
-                className="w-full rounded-lg border border-slate-300 p-2.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
-              />
-              {alasan.trim().length > 0 && alasan.trim().length < 5 && (
-                <p className="mt-1 text-[11px] text-rose-600">
-                  Kurang {5 - alasan.trim().length} huruf lagi (min. 5 huruf).
-                </p>
-              )}
-
-              <div className="mt-4 flex justify-end gap-2">
+            <form action={tolakPeminjaman} className="mt-4 space-y-4">
+              <input type="hidden" name="id" value={id} />
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Alasan Penolakan <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  name="alasan"
+                  required
+                  minLength={5}
+                  rows={3}
+                  placeholder="Contoh: Alat sedang dalam masa kalibrasi / perbaikan."
+                  className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setBukaTolak(false)}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  onClick={() => setBuka(false)}
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  disabled={alasan.trim().length < 5}
-                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                  className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
                 >
-                  Tolak Peminjaman
+                  Konfirmasi Tolak
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+    </>
+  );
+}
 
-      {/* MODAL 2: Dialog Pengembalian (Catat kondisi fisik alat & tgl kembali WIB) */}
-      {bukaKembali && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
-            <h3 className="text-sm font-bold text-slate-900">
-              Pengembalian Alat: {pinjam.kode_pinjam}
+export function TombolKembalikanModal({ id, kode }: { id: number; kode: string }) {
+  const [buka, setBuka] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setBuka(true)}
+        className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+      >
+        Kembalikan
+      </button>
+
+      {buka && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <h3 className="text-base font-bold text-slate-900">
+              Catat Pengembalian {kode}
             </h3>
             <p className="mt-1 text-xs text-slate-500">
-              Catat kondisi alat saat diterima kembali oleh petugas lab hari ini (WIB).
+              Tanggal kembali otomatis dicatat hari ini (WIB). Pastikan kondisi fisik alat diperiksa terlebih dahulu.
             </p>
-
-            <form action={kembalikanAlat} className="mt-4 space-y-3">
-              <input type="hidden" name="id" value={pinjam.id} />
+            <form action={kembalikanAlat} className="mt-4 space-y-4">
+              <input type="hidden" name="id" value={id} />
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  Kondisi Alat Saat Kembali:
+                  Kondisi Alat Saat Kembali <span className="text-rose-500">*</span>
                 </label>
-                <input
-                  type="text"
+                <select
                   name="kondisiKembali"
                   required
-                  value={kondisi}
-                  onChange={(e) => setKondisi(e.target.value)}
-                  placeholder="Contoh: Baik, lensa bersih, kabel lengkap"
-                  className="mt-1 w-full rounded-lg border border-slate-300 p-2.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
-                />
+                  defaultValue="Baik / Lengkap"
+                  className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                >
+                  <option value="Baik / Lengkap">Baik / Lengkap</option>
+                  <option value="Perlu Cek / Bersihkan">Perlu Cek / Bersihkan</option>
+                  <option value="Rusak Ringan / Ada Lecet">Rusak Ringan / Ada Lecet</option>
+                  <option value="Komponen Kurang / Rusak Berat">Komponen Kurang / Rusak Berat</option>
+                </select>
               </div>
-
-              <div className="mt-4 flex justify-end gap-2">
+              <div className="flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setBukaKembali(false)}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  onClick={() => setBuka(false)}
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                  className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
                 >
                   Simpan Pengembalian
                 </button>
@@ -165,6 +122,6 @@ export default function ModalAksiAdmin({ pinjam }: { pinjam: PeminjamanAlat }) {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
