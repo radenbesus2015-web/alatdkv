@@ -50,11 +50,10 @@ export default function KartuAlat({ alat }: { alat: Alat }) {
 
         {/* Badge Kondisi */}
         <span
-          className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-medium ${
-            alat.kondisi === "Baik"
-              ? "bg-emerald-100 text-emerald-800"
-              : "bg-amber-100 text-amber-800"
-          }`}
+          className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-medium ${alat.kondisi === "Baik"
+            ? "bg-emerald-100 text-emerald-800"
+            : "bg-amber-100 text-amber-800"
+            }`}
         >
           {alat.kondisi}
         </span>
@@ -74,9 +73,8 @@ export default function KartuAlat({ alat }: { alat: Alat }) {
           <div>
             <span className="text-slate-500">Tersedia: </span>
             <span
-              className={`font-bold ${
-                habis ? "text-rose-600" : "text-emerald-600"
-              }`}
+              className={`font-bold ${habis ? "text-rose-600" : "text-emerald-600"
+                }`}
             >
               {stokTersedia} unit
             </span>
@@ -95,11 +93,10 @@ export default function KartuAlat({ alat }: { alat: Alat }) {
           <Link
             href={habis ? "#" : `/ajukan?alat=${alat.id}`}
             aria-disabled={habis}
-            className={`flex items-center justify-center rounded-lg px-3 py-1.5 text-center text-xs font-semibold text-white ${
-              habis
-                ? "cursor-not-allowed bg-slate-300"
-                : "bg-blue-600 hover:bg-blue-700"
-            }`}
+            className={`flex items-center justify-center rounded-lg px-3 py-1.5 text-center text-xs font-semibold text-white ${habis
+              ? "cursor-not-allowed bg-slate-300"
+              : "bg-blue-600 hover:bg-blue-700"
+              }`}
           >
             {habis ? "Penuh" : "Pinjam"}
           </Link>
