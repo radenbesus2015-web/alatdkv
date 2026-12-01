@@ -14,6 +14,8 @@ export default function KartuAlat({ alat }: { alat: Alat }) {
           <img
             src={alat.gambar}
             alt={alat.nama}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover"
           />
         ) : (

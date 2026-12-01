@@ -4,21 +4,24 @@ import type { Alat } from "@/lib/types";
 
 // Mengambil daftar alat aktif untuk publik (dengan kalkulasi stok tersedia)
 export async function ambilDaftarAlat(): Promise<Alat[]> {
-  const { data: daftarAlat, error } = await supabase
-    .from("alat")
-    .select("*")
-    .eq("aktif", true)
-    .order("id", { ascending: true });
+  const [resAlat, resPinjaman] = await Promise.all([
+    supabase
+      .from("alat")
+      .select("*")
+      .eq("aktif", true)
+      .order("id", { ascending: true }),
+    supabaseAdmin
+      .from("peminjaman_alat")
+      .select("alat_id")
+      .eq("status", "DIPINJAM"),
+  ]);
 
-  if (error) {
-    throw new Error("Gagal mengambil data alat: " + error.message);
+  if (resAlat.error) {
+    throw new Error("Gagal mengambil data alat: " + resAlat.error.message);
   }
 
-  // Hitung jumlah unit yang sedang dalam status 'DIPINJAM'
-  const { data: pinjamanAktif } = await supabaseAdmin
-    .from("peminjaman_alat")
-    .select("alat_id")
-    .eq("status", "DIPINJAM");
+  const daftarAlat = resAlat.data;
+  const pinjamanAktif = resPinjaman.data;
 
   const jumlahDipinjam: Record<number, number> = {};
   if (pinjamanAktif) {
@@ -42,22 +45,19 @@ export async function ambilDaftarAlat(): Promise<Alat[]> {
 export async function ambilAlatById(id: number): Promise<Alat | null> {
   if (!Number.isInteger(id)) return null;
 
-  const { data, error } = await supabase
-    .from("alat")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
+  const [resAlat, resCount] = await Promise.all([
+    supabase.from("alat").select("*").eq("id", id).maybeSingle(),
+    supabaseAdmin
+      .from("peminjaman_alat")
+      .select("*", { count: "exact", head: true })
+      .eq("alat_id", id)
+      .eq("status", "DIPINJAM"),
+  ]);
 
-  if (error || !data) return null;
+  if (resAlat.error || !resAlat.data) return null;
 
-  // Hitung unit yang sedang dipinjam
-  const { count } = await supabaseAdmin
-    .from("peminjaman_alat")
-    .select("*", { count: "exact", head: true })
-    .eq("alat_id", id)
-    .eq("status", "DIPINJAM");
-
-  const dipinjam = count || 0;
+  const data = resAlat.data;
+  const dipinjam = resCount.count || 0;
   return {
     ...data,
     unit_dipinjam: dipinjam,
