@@ -3,6 +3,8 @@ import { ambilDaftarAlat } from "@/lib/ambil";
 import KartuAlat from "@/components/KartuAlat";
 import KontrolKatalog from "@/components/KontrolKatalog";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Katalog Peralatan",
   description: "Daftar inventaris alat laboratorium Desain Komunikasi Visual",

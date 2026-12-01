@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import FormMasuk from "@/components/FormMasuk";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Login Admin",
 };

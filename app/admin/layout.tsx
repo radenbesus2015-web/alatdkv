@@ -3,6 +3,8 @@ import Link from "next/link";
 import { keluar } from "@/app/login/actions";
 import { pastikanAdmin } from "@/lib/sesi";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: { default: "Panel Admin", template: "%s · Admin AlatDKV" },
 };

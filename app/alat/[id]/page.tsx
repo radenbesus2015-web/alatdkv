@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ambilAlatById } from "@/lib/ambil";
 
+export const instant = false;
+
 export async function generateMetadata({
   params,
 }: PageProps<"/alat/[id]">): Promise<Metadata> {

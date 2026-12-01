@@ -3,6 +3,8 @@ import { ambilDaftarAlat } from "@/lib/ambil";
 import { getTanggalHariIniWIB } from "@/lib/aturan-pinjam";
 import FormAjukan from "@/components/FormAjukan";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Formulir Pengajuan Peminjaman",
   description: "Formulir online peminjaman alat laboratorium DKV untuk keperluan praktikum siswa dan guru",

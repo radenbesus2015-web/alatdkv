@@ -3,6 +3,8 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { PeminjamanAlat } from "@/lib/types";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Cek Status Peminjaman",
   description: "Cek status pengajuan peminjaman alat laboratorium DKV menggunakan kode pinjam, email, atau nomor identitas.",

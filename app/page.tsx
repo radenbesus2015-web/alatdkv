@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ambilDaftarAlat } from "@/lib/ambil";
 import KartuAlat from "@/components/KartuAlat";
 
+export const instant = false;
+
 export default async function Beranda() {
   const semuaAlat = await ambilDaftarAlat().catch(() => []);
 
