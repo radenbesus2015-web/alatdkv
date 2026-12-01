@@ -4,6 +4,8 @@ import type { PeminjamanAlat } from "@/lib/types";
 import { setujuiPeminjaman, tandaiDipinjam } from "@/app/admin/actions";
 import { TombolTolakModal, TombolKembalikanModal } from "@/components/ModalAksiAdmin";
 
+export const instant = false;
+
 export default async function DashboardAdmin({
   searchParams,
 }: PageProps<"/admin">) {

@@ -4,6 +4,8 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { Alat } from "@/lib/types";
 import FormAlat from "@/components/FormAlat";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Ubah Data Alat",
 };

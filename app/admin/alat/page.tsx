@@ -4,6 +4,8 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { Alat } from "@/lib/types";
 import { hapusAlat } from "@/app/admin/alat/actions";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Inventaris Alat",
 };
